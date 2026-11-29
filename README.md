@@ -24,25 +24,26 @@ Please use Python3!
 ## Environment variables
 
 ### CxOne (all scripts)
-    * CXONE_ACCESS_CONTROL_URL: Your cxone IAM url: https://sng.iam.checkmarx.net/
-    * CXONE_SERVER: Your cxone server url, for example: https://sng.ast.checkmarx.net/
-    * CXONE_TENANT_NAME: Your cxone tenant name
-    * CXONE_GRANT_TYPE: refresh_token
-    * CXONE_REFRESH_TOKEN: Your CxOne API Key
+* CXONE_ACCESS_CONTROL_URL: Your cxone IAM url: https://sng.iam.checkmarx.net/
+* CXONE_SERVER: Your cxone server url, for example: https://sng.ast.checkmarx.net/
+* CXONE_TENANT_NAME: Your cxone tenant name
+* CXONE_GRANT_TYPE: refresh_token
+* CXONE_REFRESH_TOKEN: Your CxOne API Key
 
 ### GitHub (github_oauth_import.py, github_app_import.py)
-    * GITHUB_ORG: your GitHub organization name, which is case-sensitive
-    * GITHUB_TOKEN: github personal access token
-    * CXONE_GITHUB_AUTH_CODE: your GitHub auth code (github_oauth_import.py)
-    * CXONE_GITHUBAPP_AUTH_CODE: your GitHub App auth code (github_app_import.py)
+* GITHUB_ORG: your GitHub organization name, which is case-sensitive
+* GITHUB_TOKEN: github personal access token
+* CXONE_GITHUB_AUTH_CODE: your GitHub auth code (github_oauth_import.py)
+* CXONE_GITHUBAPP_AUTH_CODE: your GitHub App auth code (github_app_import.py)
 
 Optional (same semantics as the GitLab script):
-    * GITHUB_REPO_INCLUDE / GITHUB_REPO_EXCLUDE: comma separated "org/repo" patterns (wildcards ok),
+
+* GITHUB_REPO_INCLUDE / GITHUB_REPO_EXCLUDE: comma separated "org/repo" patterns (wildcards ok),
       exclude wins over include; GITHUB_REPO_FILE adds one include pattern per line
-    * BATCH_SIZE: repos per import batch (default 200)
-    * SCAN_AFTER_IMPORT: `true` triggers an initial AST scan of each imported repo (default: no scan)
-    * DRY_RUN: `true` only reports what would be imported, nothing is changed
-    * IMPORT_DEADLINE_HOURS: how long failed repos are retried (default 48)
+* BATCH_SIZE: repos per import batch (default 200)
+* SCAN_AFTER_IMPORT: `true` triggers an initial AST scan of each imported repo (default: no scan)
+* DRY_RUN: `true` only reports what would be imported, nothing is changed
+* IMPORT_DEADLINE_HOURS: how long failed repos are retried (default 48)
 
 GitHub's `asyncImport` runs asynchronously: the SDK waits for each batch's job to report 100% before
 submitting the next, so imports are still strictly sequential. Archived repos and repos without
@@ -53,20 +54,22 @@ file: the script re-lists the org and skips what exists. Exit codes: 0 done, 1 d
 
 ### Self-hosted GitLab (gitlab_import.py)
 Required:
-    * GITLAB_URL: base url of your GitLab instance, for example https://gitlab.example.com
-    * GITLAB_TOKEN: GitLab personal access token with the `read_api` scope. Only groups the token can see are found, use an admin token to see all groups
-    * CXONE_GITLAB_AUTH_CODE: auth code of your self-hosted GitLab SCM in CxOne
+
+* GITLAB_URL: base url of your GitLab instance, for example https://gitlab.example.com
+* GITLAB_TOKEN: GitLab personal access token with the `read_api` scope. Only groups the token can see are found, use an admin token to see all groups
+* CXONE_GITLAB_AUTH_CODE: auth code of your self-hosted GitLab SCM in CxOne
 
 Optional:
-    * CXONE_GITLAB_INSTANCE_NAME (recommended): instance name of the GitLab SCM in CxOne, for example gitlab_20261126. Without it the SCM is matched by GITLAB_URL, which fails if zero or several SCMs match (for example a stale one whose tunnel was removed)
-    * GITLAB_CA_BUNDLE: path to a CA certificate file (.pem) if your GitLab uses a self-signed or internal CA. TLS verification is never disabled
-    * GITLAB_GROUP_INCLUDE: comma separated path patterns, only matching groups/projects are imported
-    * GITLAB_GROUP_EXCLUDE: comma separated path patterns, matching groups/projects are skipped (exclude wins over include)
-    * GITLAB_GROUP_FILE: file with one include pattern per line (`#` comments allowed), added to GITLAB_GROUP_INCLUDE
-    * BATCH_SIZE: repos per import batch (default 200)
-    * SCAN_AFTER_IMPORT: `true` triggers an initial AST scan of each imported repo (default: no scan)
-    * DRY_RUN: `true` only reports what would be imported, nothing is changed
-    * IMPORT_DEADLINE_HOURS: how long failed repos are retried (default 48)
+
+* CXONE_GITLAB_INSTANCE_NAME (recommended): instance name of the GitLab SCM in CxOne, for example gitlab_20261126. Without it the SCM is matched by GITLAB_URL, which fails if zero or several SCMs match (for example a stale one whose tunnel was removed)
+* GITLAB_CA_BUNDLE: path to a CA certificate file (.pem) if your GitLab uses a self-signed or internal CA. TLS verification is never disabled
+* GITLAB_GROUP_INCLUDE: comma separated path patterns, only matching groups/projects are imported
+* GITLAB_GROUP_EXCLUDE: comma separated path patterns, matching groups/projects are skipped (exclude wins over include)
+* GITLAB_GROUP_FILE: file with one include pattern per line (`#` comments allowed), added to GITLAB_GROUP_INCLUDE
+* BATCH_SIZE: repos per import batch (default 200)
+* SCAN_AFTER_IMPORT: `true` triggers an initial AST scan of each imported repo (default: no scan)
+* DRY_RUN: `true` only reports what would be imported, nothing is changed
+* IMPORT_DEADLINE_HOURS: how long failed repos are retried (default 48)
 
 Find the auth codes in the CxOne Portal developer tools (network tab) while connecting to the SCM.
 
@@ -120,5 +123,5 @@ CxOne never runs two import jobs at the same time, and there is no job-status po
 2. using oauth code, and using an undocumented REST API:  /api/repos-manager/scms/{scm_id}/orgs/{org}/asyncImport (GitHub) or /repos (GitLab). The scripts in this repo use this one.
 
 ## Code layout
-    * scm_common.py: shared helpers (env loading, GitHub helpers, skip/refresh already imported projects)
-    * github_oauth_import.py, github_app_import.py, gitlab_import.py: one entry point per SCM
+* scm_common.py: shared helpers (env loading, GitHub helpers, skip/refresh already imported projects)
+* github_oauth_import.py, github_app_import.py, gitlab_import.py: one entry point per SCM
