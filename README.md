@@ -121,5 +121,4 @@ CxOne never runs two import jobs at the same time, and there is no job-status po
 
 ## Code layout
     * scm_common.py: shared helpers (env loading, GitHub helpers, skip/refresh already imported projects)
-    * import_state.py: resume/retry state and the retry-until-deadline runner used by gitlab_import.py
     * github_oauth_import.py, github_app_import.py, gitlab_import.py: one entry point per SCM
