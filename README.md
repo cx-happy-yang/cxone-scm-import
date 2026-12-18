@@ -118,6 +118,20 @@ CxOne never runs two import jobs at the same time, and there is no job-status po
   exists in CxOne, and re-imports only what is missing (the server also ignores repos that were
   already imported).
 
+### Deleting imported projects
+`delete_projects.py` deletes CxOne projects whose name matches a pattern. It is destructive: deleting a project also removes its scans and results, and it cannot be undone. It only touches CxOne, never the GitHub / GitLab repos.
+
+    DELETE_PROJECT_PATTERN='scale-test-*' python delete_projects.py
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DELETE_PROJECT_PATTERN` | `*/*` | `fnmatch` pattern on the CxOne project name. The default matches every SCM-imported `org/repo` project, so set it explicitly. |
+| `DELETE_WORKERS` | `20` | Concurrent delete workers sharing one API client. Measured on a live tenant: 5 workers = 3.6/s, 10 = 7.2/s, 20 = 12.4/s, 40 = 13.4/s (the server plateaus near 20). |
+
+There is no dry run, so first list what the pattern matches (for example with `get_all_projects()` and `fnmatch`). The script logs the failed project names and exits with code 1 if any delete failed.
+
+It needs the SDK version pinned in `requirements.txt`, which provides `delete_projects_by_pattern`. Older released SDKs (such as 1.9.5) fail with an `ImportError`.
+
 ## Two ways to import
 1. using the documented REST API : [/api/repos-manager/scm-projects](https://checkmarx.stoplight.io/docs/checkmarx-one-api-reference-guide/branches/main/5yefdw9pm675i-import-code-repository)
 2. using oauth code, and using an undocumented REST API:  /api/repos-manager/scms/{scm_id}/orgs/{org}/asyncImport (GitHub) or /repos (GitLab). The scripts in this repo use this one.
@@ -125,3 +139,4 @@ CxOne never runs two import jobs at the same time, and there is no job-status po
 ## Code layout
 * scm_common.py: shared helpers (env loading, GitHub helpers, skip/refresh already imported projects)
 * github_oauth_import.py, github_app_import.py, gitlab_import.py: one entry point per SCM
+* delete_projects.py: bulk delete of CxOne projects by name pattern
